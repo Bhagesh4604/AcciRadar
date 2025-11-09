@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: acciradar-backend
+    env: node
+    rootDir: ./backend
+    buildCommand: "npm install"
+    startCommand: "node server.js"
+    healthCheckPath: /api/health
+    envVars:
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+  - type: static
+    name: acciradar-frontend
+    env: static
+    rootDir: .
+    buildCommand: "npm install && npm run build"
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://acciradar-backend.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
